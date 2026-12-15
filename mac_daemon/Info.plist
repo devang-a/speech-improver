@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>com.devang.speech-improver.recorder</string>
+  <key>CFBundleName</key>
+  <string>SpeechRecorder</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Speech Improver uses the built-in MacBook microphone with local Silero VAD to capture your speech for private communication coaching.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Speech Improver checks Apple Music playback state so it pauses recording automatically while you listen to music.</string>
+</dict>
+</plist>

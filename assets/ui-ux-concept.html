@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech Improver — Studio UI/UX Concept</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif);
+    color: var(--foreground);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :root {
+    --serif: "Newsreader", "New York", Georgia, serif;
+    --mono: "JetBrains Mono", var(--font-mono, "SF Mono", ui-monospace, monospace);
+    --signal: #e5482e;
+    --signal-soft: rgba(229, 72, 46, 0.14);
+    --sage: var(--success, #22a06b);
+    --sage-soft: rgba(34, 160, 107, 0.14);
+  }
+
+  /* Outer studio frame — crisp architectural hairline, zero SaaS drop-shadow bloat */
+  .studio {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  /* 1. Quiet macOS Window Bar + Live Telemetry Tape */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .brand-group { display: flex; align-items: center; gap: 14px; }
+  .lights { display: flex; gap: 6px; }
+  .lights span { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--border); opacity: 0.7; }
+  .lights span:nth-child(1) { background: #ff5f57; border-color: transparent; }
+  .lights span:nth-child(2) { background: #febc2e; border-color: transparent; }
+  .lights span:nth-child(3) { background: #28c840; border-color: transparent; }
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .wordmark em { font-style: italic; opacity: 0.7; font-weight: 400; }
+
+  .hw-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .hw-pill:hover { background: var(--secondary); }
+  .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    box-shadow: 0 0 6px var(--sage);
+  }
+  .led.music { background: var(--info, #3b82f6); box-shadow: 0 0 6px var(--info, #3b82f6); }
+  .led.paused { background: var(--muted-foreground); box-shadow: none; }
+
+  /* Horizontal Stat Tape — Swiss telemetry strip instead of 5 boxy cards */
+  .stat-tape {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border);
+    background: var(--secondary);
+    overflow-x: auto;
+  }
+  .tape-cell {
+    flex: 1 1 0;
+    min-width: 118px;
+    padding: 12px 16px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tape-cell:last-child { border-right: none; }
+  .tape-k {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-foreground);
+  }
+  .tape-v {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .tape-v small { font-size: 10.5px; font-weight: 400; color: var(--muted-foreground); letter-spacing: 0; }
+  .tape-note { font-size: 11px; color: var(--muted-foreground); }
+  .delta-good { color: var(--sage); font-family: var(--mono); font-size: 10.5px; }
+  .delta-warn { color: var(--signal); font-family: var(--mono); font-size: 10.5px; }
+
+  /* 2. Focused Practice Studio (Asymmetric 64 / 36) */
+  .practice-deck {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .deck-main {
+    padding: 22px 24px 20px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .deck-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .ghost-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--muted-foreground);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ghost-link:hover { color: var(--foreground); }
+
+  .prompt-text {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.28;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin: 6px 0 6px;
+  }
+  .prompt-sub {
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    margin: 0;
+    max-width: 46ch;
+  }
+
+  /* Precision Acoustic Level Ruler + Large Light Monospace Clock */
+  .recorder-strip {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .clock-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .clock-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .clock {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-target {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .vu-meter {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 10px;
+  }
+  .vu-seg {
+    width: 6px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--border);
+    transition: background 0.12s, height 0.12s;
+  }
+  .vu-seg.lit { background: var(--foreground); height: 7px; }
+  .vu-seg.hot { background: var(--signal); height: 9px; }
+
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .btn-rec {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-rec:hover { border-color: var(--foreground); }
+  .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
+
+  .btn-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: var(--sage);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+  }
+  .btn-tick:hover { opacity: 0.92; }
+
+  /* Right Guardrail Column */
+  .deck-rail {
+    padding: 22px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--secondary);
+  }
+  .rail-block { display: flex; flex-direction: column; gap: 5px; }
+  .rail-lbl {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-foreground);
+  }
+  .ban-list { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ban-word {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: var(--signal-soft);
+    color: var(--signal);
+  }
+  .cue-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--foreground);
+  }
+  .cue-list li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .cue-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted-foreground);
+  }
+  .rail-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted-foreground);
+    line-height: 1.5;
+  }
+
+  /* 3. Instant Post-Session Editorial Proof (shown on ✓ Done) */
+  .review-band {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .review-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .review-title {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sage);
+    font-weight: 600;
+  }
+  .review-stats {
+    display: flex;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted-foreground);
+    flex-wrap: wrap;
+  }
+  .review-stats strong { color: var(--foreground); font-weight: 500; }
+
+  .proof-quote {
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.72;
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border-left: 2px solid var(--border);
+    background: var(--secondary);
+    border-radius: 0 6px 6px 0;
+  }
+  .mk-filler {
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 4px;
+    color: var(--signal);
+  }
+  .mk-hedge {
+    font-style: italic;
+    border-bottom: 1.5px dotted var(--warning, #eab308);
+    color: var(--warning, #eab308);
+  }
+  .mk-pause {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1;
+    padding: 3px 6px;
+    margin: 0 2px;
+    vertical-align: 2px;
+    border-radius: 999px;
+    background: var(--sage-soft);
+    color: var(--sage);
+  }
+  .rewrite-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 13px;
+  }
+  .rewrite-lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--sage);
+  }
+  .rewrite-copy {
+    font-family: var(--serif);
+    font-size: 14.5px;
+    color: var(--foreground);
+  }
+
+  /* 4. Asymmetric Ledger: What You Say vs What You Don't Say */
+  .ledger {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .ledger-col { padding: 18px 24px; }
+  .ledger-col:first-child { border-right: 1px solid var(--border); }
+  .col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .col-head h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .col-head span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .crutch-row { padding: 7px 0; }
+  .crutch-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+  }
+  .crutch-word { font-family: var(--serif); font-size: 15px; font-style: italic; }
+  .crutch-meta { font-family: var(--mono); font-size: 10.5px; color: var(--muted-foreground); }
+  .hair-track { height: 2px; background: var(--border); width: 100%; }
+  .hair-fill { height: 2px; background: var(--signal); }
+
+  .missing-row {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .missing-row:first-of-type { padding-top: 0; }
+  .missing-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+  .idx-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted-foreground);
+    padding-top: 2px;
+  }
+  .missing-row strong { font-weight: 600; color: var(--foreground); }
+  .missing-row span { color: var(--muted-foreground); }
+
+  /* 5. Quiet 7-Day Trend Footer */
+  .trend-band {
+    padding: 14px 24px 16px;
+    background: var(--secondary);
+  }
+  .trend-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted-foreground);
+  }
+  .hidden { display: none; }
+
+  @media (max-width: 640px) {
+    .practice-deck, .ledger { grid-template-columns: 1fr; }
+    .deck-main, .ledger-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="studio">
+  <!-- Window Bar -->
+  <div class="topbar">
+    <div class="brand-group">
+      <div class="lights"><span></span><span></span><span></span></div>
+      <div class="wordmark">Speech Improver <em>· Studio</em></div>
+    </div>
+    <button class="hw-pill" id="daemonBtn" title="Click to preview daemon states">
+      <span class="led" id="daemonLed"></span>
+      <span id="daemonLabel">MACBOOK AIR MIC · LISTENING</span>
+    </button>
+  </div>
+
+  <!-- Horizontal Stat Tape -->
+  <div class="stat-tape">
+    <div class="tape-cell">
+      <span class="tape-k">Verified Today</span>
+      <span class="tape-v">42<small>min</small></span>
+      <span class="tape-note">Mac 29m · Phone 13m</span>
+    </div>
+    <div class="tape-cell">
+      <span class="tape-k">Speaking Pace</span>
+      <span class="tape-v">152<small>wpm</small></span>
+      <span class="delta-good">Target 135–165</span>
+    </div>
+    <div class="tape-cell">
+      <span class="tape-k">Fillers</span>
+      <span class="tape-v">3.8<small>/min</small></span>
+      <span class="delta-good">-27% vs last wk</span>
+    </div>
+    <div class="tape-cell">
+      <span class="tape-k">Hedges</span>
+      <span class="tape-v">1.9<small>/min</small></span>
+      <span class="tape-note">kind of · maybe</span>
+    </div>
+    <div class="tape-cell">
+      <span class="tape-k">Endings</span>
+      <span class="tape-v">84<small>%</small></span>
+      <span class="delta-warn">16% trailing off</span>
+    </div>
+  </div>
+
+  <!-- Focused Practice Studio -->
+  <div class="practice-deck">
+    <div class="deck-main">
+      <div>
+        <div class="deck-kicker">
+          <span>Daily Focused Drill · 05–08 Min</span>
+          <button class="ghost-link" id="shuffleBtn">next prompt</button>
+        </div>
+        <h2 class="prompt-text" id="topicTitle">Explain a technical system you built recently — without saying “like” or “basically.”</h2>
+        <p class="prompt-sub" id="topicGoal">Structure as Problem → Architecture → Tradeoff. Let silence hold the gap whenever you reach for a filler.</p>
+      </div>
+
+      <div class="recorder-strip">
+        <div class="clock-wrap">
+          <div class="clock-readout">
+            <span class="clock" id="clockVal">05:42</span>
+            <span class="clock-target" id="clockNote">/ 08:00 · analyzed</span>
+          </div>
+          <div class="vu-meter" id="vuMeter"></div>
+        </div>
+        <div class="actions">
+          <button class="btn-rec" id="startBtn"><span class="rec-dot"></span>Start Drill</button>
+          <button class="btn-tick" id="tickBtn">✓ Done &amp; Review</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="deck-rail">
+      <div class="rail-block">
+        <span class="rail-lbl">Watchlist for this session</span>
+        <div class="ban-list" id="banList">
+          <span class="ban-word">like</span>
+          <span class="ban-word">basically</span>
+          <span class="ban-word">kind of</span>
+        </div>
+      </div>
+      <div class="rail-block">
+        <span class="rail-lbl">Subconscious cues</span>
+        <ul class="cue-list">
+          <li><span class="cue-num">01</span><span>Hold a 0.5s quiet beat between ideas.</span></li>
+          <li><span class="cue-num">02</span><span>Land the final 3 words at full volume.</span></li>
+          <li><span class="cue-num">03</span><span>State the thesis before the caveats.</span></li>
+        </ul>
+      </div>
+      <div class="rail-foot">
+        CAPTURE: Built-in Mac Mic (AirPods blocked)<br>
+        PASSIVE DAEMON: Auto-pauses during drill<br>
+        ENGINE: Parakeet-TDT-v3 (verbatim)
+      </div>
+    </div>
+  </div>
+
+  <!-- Instant Post-Session Editorial Proof -->
+  <div class="review-band" id="reviewBand">
+    <div class="review-head">
+      <span class="review-title">✓ Session Feedback · Verbatim Proof</span>
+      <div class="review-stats">
+        <span><strong>148</strong> wpm</span>
+        <span><strong>2.1</strong> fillers/m</span>
+        <span><strong>9</strong> clean pauses</span>
+        <span><strong>0.89</strong> ending energy</span>
+      </div>
+    </div>
+    <p class="proof-quote">
+      “So <span class="mk-filler">basically</span> the recorder runs CoreML Silero VAD on the Neural Engine <span class="mk-pause">0.6s</span> and <span class="mk-filler">um</span> we <span class="mk-hedge">kind of</span> filter out other voices with WeSpeaker before transcribing <span class="mk-pause">0.5s</span> so only my habits enter the dataset.”
+    </p>
+    <div class="rewrite-row">
+      <span class="rewrite-lbl">Sharper</span>
+      <span class="rewrite-copy">“The recorder runs CoreML Silero VAD on the Neural Engine. Before transcribing, WeSpeaker strips out other voices so only my speech enters the dataset.”</span>
+    </div>
+  </div>
+
+  <!-- Asymmetric Editorial Ledger: What You Say vs What You Don't Say -->
+  <div class="ledger">
+    <div class="ledger-col">
+      <div class="col-head">
+        <h3>What You’re Saying</h3>
+        <span>7-day crutches</span>
+      </div>
+      <div class="crutch-row">
+        <div class="crutch-top"><span class="crutch-word">“like”</span><span class="crutch-meta">14× · 1.6/min</span></div>
+        <div class="hair-track"><div class="hair-fill" style="width:84%"></div></div>
+      </div>
+      <div class="crutch-row">
+        <div class="crutch-top"><span class="crutch-word">“basically”</span><span class="crutch-meta">9× · 1.0/min</span></div>
+        <div class="hair-track"><div class="hair-fill" style="width:56%"></div></div>
+      </div>
+      <div class="crutch-row">
+        <div class="crutch-top"><span class="crutch-word">“um / uh”</span><span class="crutch-meta">7× · 0.8/min</span></div>
+        <div class="hair-track"><div class="hair-fill" style="width:44%"></div></div>
+      </div>
+      <div class="crutch-row">
+        <div class="crutch-top"><span class="crutch-word">“kind of / maybe”</span><span class="crutch-meta">6× · 0.7/min</span></div>
+        <div class="hair-track"><div class="hair-fill" style="width:36%"></div></div>
+      </div>
+    </div>
+
+    <div class="ledger-col">
+      <div class="col-head">
+        <h3>What You’re Not Saying</h3>
+        <span>Missing habits</span>
+      </div>
+      <div class="missing-row">
+        <span class="idx-num">01</span>
+        <div><strong>Silent transitions</strong> — <span>72% of topic shifts were bridged with “so / um” instead of a clean 0.5s pause.</span></div>
+      </div>
+      <div class="missing-row">
+        <span class="idx-num">02</span>
+        <div><strong>Direct openings</strong> — <span>45% of explanations started with a softener (“So basically I guess…”).</span></div>
+      </div>
+      <div class="missing-row">
+        <span class="idx-num">03</span>
+        <div><strong>Structural signposts</strong> — <span>0 uses today of “First… / The core tradeoff… / In short…” on long answers.</span></div>
+      </div>
+      <div class="missing-row">
+        <span class="idx-num">04</span>
+        <div><strong>Firm sentence landings</strong> — <span>16% of utterances lost vocal projection on the last 3 words.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet 7-Day Trend Strip -->
+  <div class="trend-band">
+    <div class="trend-meta">
+      <span>7-Day Filler Trajectory · Fillers / Min</span>
+      <span class="delta-good">5.2 → 3.8 / min</span>
+    </div>
+    <svg viewBox="0 0 680 76" width="100%" height="76" style="display:block;">
+      <line x1="28" y1="14" x2="664" y2="14" stroke="currentColor" stroke-opacity="0.08"/>
+      <line x1="28" y1="36" x2="664" y2="36" stroke="currentColor" stroke-opacity="0.08"/>
+      <line x1="28" y1="58" x2="664" y2="58" stroke="currentColor" stroke-opacity="0.16"/>
+      <text x="22" y="17" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" opacity="0.45">6</text>
+      <text x="22" y="39" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" opacity="0.45">4</text>
+      <text x="22" y="61" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" opacity="0.45">2</text>
+      <polyline fill="none" stroke="#e5482e" stroke-width="1.8"
+        points="54,22 154,27 254,24 354,34 454,38 554,41 646,42"/>
+      <g fill="#e5482e">
+        <circle cx="54" cy="22" r="2.8"/><circle cx="154" cy="27" r="2.8"/><circle cx="254" cy="24" r="2.8"/>
+        <circle cx="354" cy="34" r="2.8"/><circle cx="454" cy="38" r="2.8"/><circle cx="554" cy="41" r="2.8"/><circle cx="646" cy="42" r="3.6"/>
+      </g>
+      <g font-family="ui-monospace,monospace" font-size="9" fill="currentColor" opacity="0.5" text-anchor="middle">
+        <text x="54" y="72">MON</text><text x="154" y="72">TUE</text><text x="254" y="72">WED</text>
+        <text x="354" y="72">THU</text><text x="454" y="72">FRI</text><text x="554" y="72">SAT</text><text x="646" y="72">TODAY</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  const vu = document.getElementById("vuMeter");
+  const segs = [];
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement("span");
+    s.className = "vu-seg" + (i < 11 ? " lit" : "");
+    vu.appendChild(s);
+    segs.push(s);
+  }
+
+  const prompts = [
+    {
+      title: 'Explain a technical system you built recently — without saying “like” or “basically.”',
+      goal: 'Structure as Problem → Architecture → Tradeoff. Let silence hold the gap whenever you reach for a filler.',
+      bans: ['like', 'basically', 'kind of']
+    },
+    {
+      title: 'Defend one strong opinion you hold in under six minutes.',
+      goal: 'State your thesis in the very first sentence — zero softeners (“I guess / maybe”). Finish every sentence at full volume.',
+      bans: ['I guess', 'maybe', 'sort of']
+    },
+    {
+      title: 'Teach a physics or AI concept cleanly to a curious friend.',
+      goal: 'Keep a steady 145 WPM cadence and signpost each shift (“First…”, “The core reason…”, “To recap…”).',
+      bans: ['actually', 'you know', 'um']
+    }
+  ];
+  let pIdx = 0;
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    pIdx = (pIdx + 1) % prompts.length;
+    const p = prompts[pIdx];
+    document.getElementById("topicTitle").textContent = p.title;
+    document.getElementById("topicGoal").textContent = p.goal;
+    document.getElementById("banList").innerHTML = p.bans.map(b => `<span class="ban-word">${b}</span>`).join("");
+  });
+
+  const states = [
+    { cls: "led", label: "MACBOOK AIR MIC · LISTENING" },
+    { cls: "led music", label: "APPLE MUSIC · AUTO-PAUSED" },
+    { cls: "led paused", label: "PAUSED · MIC RELEASED" }
+  ];
+  let sIdx = 0;
+  document.getElementById("daemonBtn").addEventListener("click", () => {
+    sIdx = (sIdx + 1) % states.length;
+    document.getElementById("daemonLed").className = states[sIdx].cls;
+    document.getElementById("daemonLabel").textContent = states[sIdx].label;
+  });
+
+  let secs = 342;
+  let timerHandle = null;
+  const clockVal = document.getElementById("clockVal");
+  const clockNote = document.getElementById("clockNote");
+  const reviewBand = document.getElementById("reviewBand");
+
+  function fmt(s) {
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    if (timerHandle) return;
+    secs = 0;
+    clockVal.textContent = "00:00";
+    clockNote.textContent = "/ 08:00 · live capture";
+    reviewBand.classList.add("hidden");
+    timerHandle = setInterval(() => {
+      secs += 1;
+      clockVal.textContent = fmt(secs);
+      const level = 4 + Math.floor(Math.random() * 15);
+      segs.forEach((el, idx) => {
+        el.className = "vu-seg" + (idx < level ? (idx >= 15 ? " hot" : " lit") : "");
+      });
+    }, 1000);
+  });
+
+  document.getElementById("tickBtn").addEventListener("click", () => {
+    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+    clockNote.textContent = "/ 08:00 · analyzed";
+    segs.forEach((el, idx) => { el.className = "vu-seg" + (idx < 9 ? " lit" : ""); });
+    reviewBand.classList.remove("hidden");
+  });
+</script>
+</body>
+</html>

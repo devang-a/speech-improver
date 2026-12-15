@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Speech Improver</string>
+    <string name="notif_channel_name">Pocket Speech Recorder</string>
+    <string name="notif_channel_desc">Lightweight Silero VAD background speech recorder</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="studio_window_bg">#111214</color>
+    <color name="studio_card_bg">#191B1F</color>
+    <color name="studio_hairline">#2B2E35</color>
+    <color name="studio_ink">#F2F2F0</color>
+    <color name="studio_muted">#94979E</color>
+    <color name="studio_pill_bg">#22252B</color>
+
+    <!-- Editorial Signal, Sage & Amber Accents (matching mac_app/Theme.swift) -->
+    <color name="studio_signal">#E5482E</color>
+    <color name="studio_signal_soft">#29E5482E</color>
+    <color name="studio_sage">#22A06B</color>
+    <color name="studio_sage_soft">#2922A06B</color>
+    <color name="studio_amber">#E5B230</color>
+    <color name="studio_amber_soft">#29E5B230</color>
+
+    <color name="studio_btn_primary_bg">#F2F2F0</color>
+    <color name="studio_btn_primary_fg">#111214</color>
+</resources>

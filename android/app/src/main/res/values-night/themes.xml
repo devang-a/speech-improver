@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SpeechImprover" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/studio_window_bg</item>
+        <item name="colorPrimary">@color/studio_btn_primary_bg</item>
+        <item name="colorOnPrimary">@color/studio_btn_primary_fg</item>
+        <item name="colorSurface">@color/studio_card_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

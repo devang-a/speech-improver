@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-improver"
+version = "0.1.0"
+description = "Lightweight local-first Mac + Android always-on speech recorder, multi-device deduplicator, voiceprint filter, verbatim transcriber, and personal communication coach."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "sounddevice>=0.4.6",
+    "onnxruntime>=1.17",
+    "sherpa-onnx>=1.10",
+    "parakeet-mlx>=0.8.0",
+    "mlx-whisper>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+speech-improver = "speech_improver.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["speech_improver*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
